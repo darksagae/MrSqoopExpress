@@ -57,6 +57,7 @@ export interface Order {
   phone: string
   websiteShippedFrom: string
   billingUgx: number
+  totalPackages?: number | null
   currentStageIndex: number
   statusHistory: StatusHistoryEntry[]
   expectedDelivery?: string

@@ -109,6 +109,7 @@ export async function createOrder(input: {
   phone: string
   websiteShippedFrom: string
   billingUgx: number
+  totalPackages?: number | null
 }): Promise<{ order: Order } | { error: string }> {
   try {
     const response = await fetch('/api/orders', {
@@ -297,4 +298,9 @@ export async function quoteSupplierOrder(id: string): Promise<SupplierQuote> {
     body: JSON.stringify({ placeSupplier: true, preview: true }),
   })
   return (await parseJson<{ quote: SupplierQuote }>(response)).quote
+}
+
+export async function updateOrderPackages(id: string, totalPackages: number): Promise<Order> {
+  const response = await fetch(`/api/orders/item?id=${encodeURIComponent(id)}`, { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ totalPackages }) })
+  return (await parseJson<{ order: Order }>(response)).order
 }

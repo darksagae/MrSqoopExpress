@@ -7,6 +7,7 @@ import {
   reviewOrder,
   setSupplierResult,
   updateOrderBilling,
+  updateOrderPackages,
   type ReviewAction,
 } from '../_lib/orders.js'
 import { sendOrderStatusPush } from '../_lib/push.js'
@@ -75,17 +76,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           return res.status(409).json({ error: 'This order can no longer be changed that way. Refresh to see its current status.' })
         }
 
-        // Confirming starts processing, which the customer sees on their tracking page.
-        let order = reviewed
-        if (action === 'confirm' && reviewed.currentStageIndex === 0) {
-          order = (await advanceOrder(id, 'Confirmed by MrSqoopExpress')) ?? reviewed
-          try {
-            await sendOrderStatusPush(order)
-          } catch (pushError) {
-            console.error('Order status push failed', pushError)
-          }
-        }
+        // Supplier approval does not mean the warehouse has received a package.
+        const order = reviewed
         return res.status(200).json({ order })
+      }
+
+      if (req.body?.totalPackages !== undefined) {
+        const count = req.body.totalPackages
+        if (!Number.isSafeInteger(count) || count < 1 || count > 1000000) return res.status(400).json({ error: 'Total packages must be a positive whole number.' })
+        const order = await updateOrderPackages(id, count)
+        return order ? res.status(200).json({ order }) : res.status(404).json({ error: 'Order not found.' })
       }
 
       if (req.body?.billingUgx !== undefined) {

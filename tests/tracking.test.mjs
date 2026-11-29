@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import ts from 'typescript';
 
 // Exercise the actual server handler without a database or external requests.
 const text = await fs.readFile(new URL('../api/orders/track.ts', import.meta.url), 'utf8');
-const source = text.replace(/^import.*\n/gm, '').replace('export default async function handler(req: VercelRequest, res: VercelResponse)', 'async function handler(req, res)').replace(/: string/g, '');
+const source = ts.transpileModule(text.replace(/^import.*\n/gm, '').replace('export default ', ''), {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const makeHandler = new Function('findOrderByQuery', 'fetch', 'process', `${source}; return handler`);
 const row = { id:'manual', trackingId:'MANUAL-1', createdAt:'2026-01-01', currentStageIndex:5 };
 const candidate = { id:'shop', trackingId:'MSE-NEW', source:'shop', createdAt:'2026-11-01', currentStageIndex:0 };

@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { findOrderByQuery } from '../_lib/orders.js'
+import { findOrderByQuery, type Order } from '../_lib/orders.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') {
@@ -27,7 +27,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             headers: { 'x-ingest-secret': secret }, signal: AbortSignal.timeout(8000), redirect: 'error',
           })
           if (upstream.ok) {
-            const candidate = (await upstream.json()).order
+            const candidate = ((await upstream.json()) as { order?: Order }).order
             if (candidate && (!order || new Date(candidate.createdAt).getTime() > new Date(order.createdAt).getTime())) {
               order = await findOrderByQuery(candidate.trackingId) || candidate
             }

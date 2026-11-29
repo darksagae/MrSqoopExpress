@@ -16,6 +16,7 @@ import {
   quoteSupplierOrder,
   reviewOrder,
   updateOrderBilling,
+  updateOrderPackages,
   type SupplierQuote,
 } from '../lib/ordersApi'
 import {
@@ -199,7 +200,7 @@ const REVIEW_TITLES: Record<ReviewAction, string> = {
 }
 
 const REVIEW_PROMPTS: Record<ReviewAction, string> = {
-  confirm: 'The customer will see it move to "Order Processing".',
+  confirm: 'Approve this order for purchase. Tracking starts when the warehouse receives it.',
   hold: 'It stays here until you confirm or cancel it.',
   cancel: 'The customer has already paid, so you must refund them in LipaPay or Absa.',
 }
@@ -566,7 +567,7 @@ function OrderRow({
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-  const stageLabel = TRACKING_STAGES[order.currentStageIndex]
+  const stageLabel = order.currentStageIndex < 3 ? 'Awaiting warehouse receipt' : TRACKING_STAGES[order.currentStageIndex]
   const canAdvance = order.currentStageIndex < TRACKING_STAGES.length - 1
 
   return (
@@ -585,6 +586,7 @@ function OrderRow({
             Since {formatTimestamp(order.statusHistory[order.statusHistory.length - 1]?.timestamp ?? order.createdAt)}
           </p>
           <BillingEditor order={order} onUpdate={onUpdate} />
+          <PackageEditor order={order} onUpdate={onUpdate} />
         </div>
       </div>
 
@@ -655,6 +657,7 @@ function OrderRow({
         <summary className="cursor-pointer text-sm text-neutral-400">Status history</summary>
         <ul className="mt-2 space-y-1 text-sm text-neutral-500">
           {[...order.statusHistory]
+            .filter(entry => entry.stageIndex >= 3)
             .sort((a, b) => a.stageIndex - b.stageIndex)
             .map((entry, index) => (
               <li key={`${entry.stageIndex}-${entry.timestamp}-${index}`}>
@@ -685,6 +688,7 @@ export function AdminPage() {
   const [website, setWebsite] = useState<ShippingWebsite>(DEFAULT_SHIPPING_WEBSITE)
   const [otherWebsite, setOtherWebsite] = useState('')
   const [billingUgx, setBillingUgx] = useState('')
+  const [totalPackages, setTotalPackages] = useState('')
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [activeFilter, setActiveFilter] = useState<OrderFilter | null>(null)
@@ -749,6 +753,7 @@ export function AdminPage() {
       phone,
       websiteShippedFrom,
       billingUgx: amount,
+      totalPackages: totalPackages.trim() ? Number(totalPackages) : null,
     })
     setSubmitting(false)
 
@@ -763,6 +768,7 @@ export function AdminPage() {
     setWebsite(DEFAULT_SHIPPING_WEBSITE)
     setOtherWebsite('')
     setBillingUgx('')
+    setTotalPackages('')
     setFormError('')
     await loadOrders()
   }
@@ -962,6 +968,9 @@ export function AdminPage() {
               placeholder="Outstanding Billing (UGX) — leave blank to confirm later"
               className="rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white outline-none focus:border-[#E8B923] md:col-span-2"
             />
+            <label className="text-sm text-neutral-300 md:col-span-2">Total Packages (leave blank until confirmed)
+              <input type="number" min="1" max="1000000" step="1" value={totalPackages} onChange={e => setTotalPackages(e.target.value)} className="mt-2 w-full rounded-xl border border-neutral-700 bg-black px-4 py-3 text-white focus:border-[#E8B923]" />
+            </label>
             {formError && <p className="text-sm text-red-400 md:col-span-2">{formError}</p>}
             <button
               type="submit"
@@ -976,4 +985,24 @@ export function AdminPage() {
       </div>
     </div>
   )
+}
+
+function PackageEditor({ order, onUpdate }: { order: Order; onUpdate: () => Promise<void> }) {
+  const [value, setValue] = useState(order.totalPackages == null ? '' : String(order.totalPackages))
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  return <div className="mt-3 text-left">
+    <label className="text-xs text-neutral-400">Total Packages
+      <input type="number" min="1" max="1000000" step="1" value={value} onChange={e => setValue(e.target.value)} className="mt-1 block w-32 rounded-lg border border-neutral-700 bg-black px-2 py-1 text-sm text-white focus:border-[#E8B923]" />
+    </label>
+    <button type="button" disabled={saving} className="mt-2 rounded-lg bg-[#E8B923] px-3 py-1 text-xs font-bold text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60" onClick={async () => {
+      const count = Number(value)
+      if (!Number.isSafeInteger(count) || count < 1 || count > 1000000) { setMessage('Enter a positive whole number.'); return }
+      setSaving(true)
+      try { await updateOrderPackages(order.id, count); await onUpdate(); setMessage('Package count saved.') }
+      catch { setMessage('Could not save package count. Try again.') }
+      finally { setSaving(false) }
+    }}>{saving ? 'Saving…' : 'Save packages'}</button>
+    <p role="status" className="mt-1 text-xs text-neutral-300">{message}</p>
+  </div>
 }

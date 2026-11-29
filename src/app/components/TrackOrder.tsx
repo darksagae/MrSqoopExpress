@@ -3,6 +3,7 @@ import { RotatingTextRing } from './RotatingTextRing'
 import { LogoHeader } from './LogoHeader'
 import { PartnersMarquee } from './PartnersMarquee'
 import { BusinessAddress } from './BusinessAddress'
+import { ShippingGuide } from './ShippingGuide'
 import { TrackingTimeline } from './TrackingTimeline'
 import { buildOrderDetails, buildTimeline } from '../lib/ordersStore'
 import { trackOrder } from '../lib/ordersApi'
@@ -199,6 +200,7 @@ export function TrackOrder() {
           )}
         </div>
 
+        <ShippingGuide />
         <BusinessAddress />
       </div>
     </>

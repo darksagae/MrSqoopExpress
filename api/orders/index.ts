@@ -12,7 +12,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (req.method === 'POST') {
-      const { customerName, trackingId, phone, websiteShippedFrom, billingUgx } = req.body ?? {}
+      const { customerName, trackingId, phone, websiteShippedFrom, billingUgx, totalPackages } = req.body ?? {}
       const amount =
         billingUgx === undefined || billingUgx === null || billingUgx === ''
           ? 0
@@ -22,7 +22,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(400).json({ error: 'Missing required order fields.' })
       }
 
+      if (totalPackages != null && (!Number.isSafeInteger(totalPackages) || totalPackages < 1 || totalPackages > 1000000)) return res.status(400).json({ error: 'Total packages must be a positive whole number.' })
+
       const result = await createOrder({
+        totalPackages,
         customerName,
         trackingId,
         phone,

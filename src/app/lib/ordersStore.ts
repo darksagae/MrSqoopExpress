@@ -150,7 +150,7 @@ export function buildTimeline(order: Order): TrackingStepView[] {
 
     return { label: index === 0 && order.source === 'shop' && order.paymentStatus !== 'SUCCESSFUL'
       ? (order.paymentStatus === 'FAILED' ? 'Payment not completed' : 'Awaiting payment confirmation') : label, date, status }
-  })
+  }).slice(3)
 }
 
 export function formatOutstandingBilling(amount: number) {
@@ -162,6 +162,7 @@ export function buildOrderDetails(order: Order) {
     { label: 'Customer Name', value: order.customerName },
     { label: 'Website Shipped From', value: order.websiteShippedFrom },
     { label: 'Contact Detail', value: order.phone },
+    { label: 'Total Packages', value: order.totalPackages == null ? 'To be confirmed' : String(order.totalPackages) },
     { label: order.source === 'shop' ? 'Order Total' : 'Outstanding Billing', value: order.source === 'shop' ? formatUgx(order.billingUgx) : formatOutstandingBilling(order.billingUgx) },
   ]
 }

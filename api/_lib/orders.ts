@@ -34,6 +34,7 @@ export interface Order {
   phone: string
   websiteShippedFrom: string
   billingUgx: number
+  totalPackages?: number | null
   currentStageIndex: number
   statusHistory: StatusHistoryEntry[]
   expectedDelivery?: string
@@ -93,6 +94,7 @@ type OrderRow = {
   customer_name: string
   phone: string
   website_shipped_from: string
+  total_packages?: number | null
   billing_ugx: number
   current_stage_index: number
   status_history: StatusHistoryEntry[] | string
@@ -128,6 +130,7 @@ function ensureOrderColumns(): Promise<boolean> {
         const sql = getSql()
         await sql`
           ALTER TABLE orders
+            ADD COLUMN IF NOT EXISTS total_packages INTEGER CHECK (total_packages > 0),
             ADD COLUMN IF NOT EXISTS payment_method TEXT,
             ADD COLUMN IF NOT EXISTS payment_ref TEXT,
             ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ,
@@ -174,6 +177,7 @@ function rowToOrder(row: OrderRow): Order {
     phone: row.phone,
     websiteShippedFrom: row.website_shipped_from,
     billingUgx: Number(row.billing_ugx),
+    totalPackages: row.total_packages == null ? null : Number(row.total_packages),
     currentStageIndex: row.current_stage_index,
     statusHistory: history,
     expectedDelivery: row.expected_delivery
@@ -268,6 +272,7 @@ export async function createOrder(input: {
   phone: string
   websiteShippedFrom: string
   billingUgx: number
+  totalPackages?: number | null
   payment?: { method: PaymentMethod | null; ref: string | null; paidAt: string | null }
   items?: OrderItem[]
   promo?: OrderPromo
@@ -288,6 +293,7 @@ export async function createOrder(input: {
   const now = new Date().toISOString()
   const history: StatusHistoryEntry[] = [{ stageIndex: 0, timestamp: now }]
 
+  if (!(await ensureOrderColumns())) throw new Error('Order storage update unavailable')
   const hasDetail = Boolean(input.payment || input.items?.length)
   const detailColumns = hasDetail && (await ensureOrderColumns())
 
@@ -298,6 +304,7 @@ export async function createOrder(input: {
           customer_name,
           phone,
           website_shipped_from,
+          total_packages,
           billing_ugx,
           current_stage_index,
           status_history,
@@ -315,6 +322,7 @@ export async function createOrder(input: {
           ${input.customerName.trim()},
           ${input.phone.trim()},
           ${input.websiteShippedFrom.trim()},
+          ${input.totalPackages ?? null},
           ${input.billingUgx},
           0,
           ${JSON.stringify(history)}::jsonb,
@@ -335,6 +343,7 @@ export async function createOrder(input: {
           customer_name,
           phone,
           website_shipped_from,
+          total_packages,
           billing_ugx,
           current_stage_index,
           status_history,
@@ -345,6 +354,7 @@ export async function createOrder(input: {
           ${input.customerName.trim()},
           ${input.phone.trim()},
           ${input.websiteShippedFrom.trim()},
+          ${input.totalPackages ?? null},
           ${input.billingUgx},
           0,
           ${JSON.stringify(history)}::jsonb,
@@ -364,7 +374,7 @@ export async function advanceOrder(id: string, note?: string) {
   const order = rowToAdminOrder(rows[0] as OrderRow)
   if (order.currentStageIndex >= LAST_STAGE_INDEX) return order
 
-  const nextStage = order.currentStageIndex + 1
+  const nextStage = Math.max(3, order.currentStageIndex + 1)
   const now = new Date().toISOString()
   const statusHistory = [
     ...order.statusHistory.filter((entry) => entry.stageIndex !== nextStage),
@@ -447,5 +457,11 @@ export async function setSupplierResult(
      WHERE id = ${id}
     RETURNING *
   `
+  return rows.length ? rowToAdminOrder(rows[0] as OrderRow) : null
+}
+
+export async function updateOrderPackages(id: string, totalPackages: number) {
+  if (!(await ensureOrderColumns())) throw new Error('Package count storage unavailable')
+  const rows = await getSql()`UPDATE orders SET total_packages = ${totalPackages} WHERE id = ${id} RETURNING *`
   return rows.length ? rowToAdminOrder(rows[0] as OrderRow) : null
 }

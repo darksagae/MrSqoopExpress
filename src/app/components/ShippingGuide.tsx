@@ -48,7 +48,7 @@ export function ShippingGuide() {
           <div className="mt-4"><CopyButton text={warehouse.fields.map(([k, v]) => `${k}: ${v}`).join('\n')} label={`Copy full ${warehouse.country} address`} /></div>
         </div>
         </details>)}
-        <details className="rounded-2xl border border-green-900 bg-[#001c0d] p-5">
+        <details className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
           <summary className="cursor-pointer text-lg font-bold text-[#E8B923] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8B923]">China</summary>
           <div className="mt-4">
           <p className="mb-5 whitespace-pre-line break-words text-base leading-relaxed text-white">{chinaAddress}</p>

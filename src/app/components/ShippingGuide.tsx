@@ -37,18 +37,22 @@ export function ShippingGuide() {
       <h2 className="text-xl font-bold text-white">International Warehouse Addresses</h2>
       <p className="mt-2 text-sm leading-relaxed text-neutral-400">Choose your shipping country and copy the details at checkout. For UAE, replace “(customer Name)” with your own name.</p>
       <div className="mt-5 space-y-5">
-        {warehouses.map(warehouse => <article key={warehouse.country} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
-          <h3 className="mb-4 text-lg font-bold text-[#E8B923]">{warehouse.country}</h3>
+        {warehouses.map(warehouse => <details key={warehouse.country} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
+          <summary className="cursor-pointer text-lg font-bold text-[#E8B923] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8B923]">{warehouse.country}</summary>
+          <div className="mt-4">
           <dl className="space-y-4">{warehouse.fields.map(([label, value]) => <div key={label} className="border-b border-neutral-800 pb-3">
             <dt className="text-xs text-neutral-400">{label}</dt><dd className="mt-1 break-words text-sm text-white"><span className="mb-2 block select-text">{value}</span><CopyButton text={value} label={`Copy ${label}`} /></dd>
           </div>)}</dl>
           <div className="mt-4"><CopyButton text={warehouse.fields.map(([k, v]) => `${k}: ${v}`).join('\n')} label={`Copy full ${warehouse.country} address`} /></div>
-        </article>)}
-        <article className="rounded-2xl border border-green-900 bg-[#001c0d] p-5">
-          <h3 className="mb-4 text-lg font-bold text-[#E8B923]">China</h3>
+        </div>
+        </details>)}
+        <details className="rounded-2xl border border-green-900 bg-[#001c0d] p-5">
+          <summary className="cursor-pointer text-lg font-bold text-[#E8B923] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8B923]">China</summary>
+          <div className="mt-4">
           <p className="mb-5 whitespace-pre-line break-words text-base leading-relaxed text-white">{chinaAddress}</p>
           <CopyButton text={chinaAddress} label="Copy full address" />
-        </article>
+        </div>
+        </details>
       </div>
     </section>
     <section id="how-it-works" className="scroll-mt-32">

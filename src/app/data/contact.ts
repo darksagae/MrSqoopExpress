@@ -1,6 +1,6 @@
 export const BUSINESS = {
   name: 'Mr Sqoop Express',
-  address: 'KAMA KAMU PLAZA FF27, Kampala',
+  address: 'KAMU KAMU PLAZA FF27, Kampala',
   whatsapp: '0756132911',
   whatsappIntl: '256756132911',
   phone: '+256756132911',

@@ -31,7 +31,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 export function ShippingGuide() {
   return <div className="mt-12 space-y-10 border-t border-neutral-800 pt-8">
     <nav aria-label="Shipping information" className="flex flex-wrap gap-4 text-sm font-semibold text-[#E8B923]">
-      <a href="#warehouse-addresses" className="underline underline-offset-4">Warehouse addresses</a><a href="#how-it-works" className="underline underline-offset-4">How It Works</a>
+      <a href="#warehouse-addresses" className="underline underline-offset-4">Warehouse addresses</a>
     </nav>
     <section id="warehouse-addresses" className="scroll-mt-32">
       <h2 className="text-xl font-bold text-white">International Warehouse Addresses</h2>

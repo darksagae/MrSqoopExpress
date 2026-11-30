@@ -29,9 +29,11 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 export function ShippingGuide() {
+  const [showHowItWorks, setShowHowItWorks] = useState(false)
   return <div className="mt-12 space-y-10 border-t border-neutral-800 pt-8">
     <nav aria-label="Shipping information" className="flex flex-wrap gap-4 text-sm font-semibold text-[#E8B923]">
       <a href="#warehouse-addresses" className="underline underline-offset-4">Warehouse addresses</a>
+      <button type="button" aria-expanded={showHowItWorks} aria-controls="how-it-works" onClick={() => setShowHowItWorks(value => !value)} className="underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8B923]">How It Works</button>
     </nav>
     <section id="warehouse-addresses" className="scroll-mt-32">
       <h2 className="text-xl font-bold text-white">International Warehouse Addresses</h2>
@@ -55,7 +57,7 @@ export function ShippingGuide() {
         </details>
       </div>
     </section>
-    <section id="how-it-works" className="scroll-mt-32">
+    <section id="how-it-works" hidden={!showHowItWorks} className="scroll-mt-32">
       <h2 className="text-xl font-bold text-white">How It Works</h2>
       <ol className="mt-5 space-y-6">{steps.map(([title, description], i) => <li key={title} className="flex gap-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8B923] font-bold text-black">{i + 1}</span>

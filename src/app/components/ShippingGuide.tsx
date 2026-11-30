@@ -41,7 +41,7 @@ export function ShippingGuide() {
           <summary className="cursor-pointer text-lg font-bold text-[#E8B923] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E8B923]">{warehouse.country}</summary>
           <div className="mt-4">
           <dl className="space-y-4">{warehouse.fields.map(([label, value]) => <div key={label} className="border-b border-neutral-800 pb-3">
-            <dt className="text-xs text-neutral-400">{label}</dt><dd className="mt-1 break-words text-sm text-white"><span className="mb-2 block select-text">{value}</span><CopyButton text={value} label={`Copy ${label}`} /></dd>
+            <dt className="text-xs text-neutral-400">{label}</dt><dd className="mt-1 break-words text-sm text-white"><span className="mb-2 block select-text">{value}</span>{!(warehouse.country === 'UAE' && label === 'Name') && <CopyButton text={value} label={`Copy ${label}`} />}</dd>
           </div>)}</dl>
           <div className="mt-4"><CopyButton text={warehouse.fields.map(([k, v]) => `${k}: ${v}`).join('\n')} label={`Copy full ${warehouse.country} address`} /></div>
         </div>

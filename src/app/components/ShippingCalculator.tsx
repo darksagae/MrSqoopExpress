@@ -19,8 +19,8 @@ export function ShippingCalculator() {
   const specialCharges = country === 'USA' || country === 'UK'
 
   return <>
-    <button ref={trigger} type="button" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" className={`fixed right-4 top-14 z-[60] max-w-[145px] rounded-xl border border-[#E8B923]/60 bg-black px-3 py-2 text-sm font-semibold text-[#E8B923] md:right-6 md:top-16 md:max-w-none ${focus}`}>
-      Estimated Rate Calculator
+    <button ref={trigger} type="button" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" aria-label="Estimated Rate Calculator" title="Estimated Rate Calculator" className={`fixed right-4 top-14 z-[60] rounded-xl bg-black p-1 md:right-6 md:top-16 ${focus}`}>
+      <img src="/images/mrsqoop-calculator.png" alt="" width="72" height="88" className="h-16 w-auto object-contain md:h-20" />
     </button>
     <dialog ref={dialog} aria-labelledby="shipping-calculator-title" onClose={() => trigger.current?.focus()} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-neutral-700 bg-neutral-950 p-5 text-white shadow-2xl backdrop:bg-black/80">
       <div className="flex items-start justify-between gap-4">

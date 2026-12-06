@@ -28,11 +28,6 @@ export function ShippingCalculator() {
         <button type="button" onClick={() => dialog.current?.close()} className={`rounded-lg px-2 py-1 text-sm text-[#E8B923] ${focus}`}>Close</button>
       </div>
       <p className="mt-2 text-sm text-neutral-400">Estimate shipping to Uganda in USD using your parcel’s weight.</p>
-      <table className="mt-5 w-full text-left text-sm">
-        <caption className="sr-only">Shipping rates and estimated delivery times to Uganda</caption>
-        <thead className="text-neutral-400"><tr><th scope="col" className="py-2">From</th><th scope="col">USD per kg</th><th scope="col">Business days</th></tr></thead>
-        <tbody>{destinations.map(item => <tr key={item.country} className="border-t border-neutral-800"><th scope="row" className="py-2 font-medium">{item.country}</th><td>${item.rate.toFixed(2)}</td><td>{item.days}</td></tr>)}</tbody>
-      </table>
       <p className="mt-3 text-sm text-neutral-400">Estimated delivery time starts on the date your parcel arrives at our international shipping address.</p>
       <div className="mt-5 grid grid-cols-2 gap-4">
         <label className="text-sm">Shipping country

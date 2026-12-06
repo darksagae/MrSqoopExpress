@@ -4,6 +4,7 @@ import { LogoHeader } from './LogoHeader'
 import { PartnersMarquee } from './PartnersMarquee'
 import { BusinessAddress } from './BusinessAddress'
 import { ShippingGuide } from './ShippingGuide'
+import { ShippingCalculator } from './ShippingCalculator'
 import { TrackingTimeline } from './TrackingTimeline'
 import { buildOrderDetails, buildTimeline } from '../lib/ordersStore'
 import { trackOrder } from '../lib/ordersApi'
@@ -148,6 +149,7 @@ export function TrackOrder() {
     <>
       <PartnersMarquee />
       <LogoHeader />
+      <ShippingCalculator />
 
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-6 pt-32 md:pt-36">
         <div className="flex flex-1 flex-col">

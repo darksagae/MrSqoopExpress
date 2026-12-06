@@ -46,7 +46,7 @@ export function ShippingCalculator() {
         <p className="mt-2 text-sm">{destination.days} business days from arrival at our international address.</p>
       </div>
       {specialCharges && <div className="mt-5 space-y-3 text-sm leading-relaxed text-neutral-300">
-        <p>USA and UK only: Customs charges may apply to some items. If applicable, this can only be confirmed once your parcel arrives in Uganda.</p>
+        <p>Customs charges may apply to some items. If applicable, this can only be confirmed once your parcel arrives in Uganda.</p>
         <p>Special goods like phones, laptops, cameras, and similar electronics are charged separately and incur an additional handling fee. These charges are not included in this estimate.</p>
       </div>}
     </dialog>

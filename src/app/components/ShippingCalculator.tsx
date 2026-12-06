@@ -11,7 +11,7 @@ const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outli
 export function ShippingCalculator() {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const [country, setCountry] = useState('USA')
+  const [country, setCountry] = useState('UAE')
   const [weight, setWeight] = useState('1')
   const destination = destinations.find(item => item.country === country)!
   const kg = Number(weight)
@@ -19,16 +19,16 @@ export function ShippingCalculator() {
   const specialCharges = country === 'USA' || country === 'UK'
 
   return <>
-    <button ref={trigger} type="button" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" aria-label="Estimated Rate Calculator" title="Estimated Rate Calculator" className={`fixed right-4 top-11 z-[60] rounded-xl bg-black p-1 md:right-6 md:top-12 ${focus}`}>
+    <button ref={trigger} type="button" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog" aria-label="Rate Calculator" title="Rate Calculator" className={`fixed right-4 top-11 z-[60] rounded-xl bg-black p-1 md:right-6 md:top-12 ${focus}`}>
       <img src="/images/mrsqoop-calculator-v2.png" alt="" width="72" height="88" className="h-16 w-auto object-contain md:h-20" />
     </button>
     <dialog ref={dialog} aria-labelledby="shipping-calculator-title" onClose={() => trigger.current?.focus()} className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-neutral-700 bg-neutral-950 p-5 text-white shadow-2xl backdrop:bg-black/80">
       <div className="flex items-start justify-between gap-4">
-        <h2 id="shipping-calculator-title" className="text-xl font-bold">Estimated Rate Calculator</h2>
+        <h2 id="shipping-calculator-title" className="text-xl font-bold">Rate Calculator</h2>
         <button type="button" onClick={() => dialog.current?.close()} className={`rounded-lg px-2 py-1 text-sm text-[#E8B923] ${focus}`}>Close</button>
       </div>
       <p className="mt-2 text-sm text-neutral-400">Estimate shipping to Uganda in USD using your parcel’s weight.</p>
-      <p className="mt-3 text-sm text-neutral-400">Estimated delivery time starts on the date your parcel arrives at our international shipping address.</p>
+      <p className="mt-3 text-sm text-neutral-400">Delivery time starts on the date your parcel arrives at our international shipping address.</p>
       <div className="mt-5 grid grid-cols-2 gap-4">
         <label className="text-sm">Shipping country
           <select value={country} onChange={event => setCountry(event.target.value)} className={`mt-2 block w-full rounded-lg border border-neutral-600 bg-black p-3 text-white ${focus}`}>
@@ -41,7 +41,7 @@ export function ShippingCalculator() {
       </div>
       <p id="shipping-weight-help" className="mt-2 text-sm text-neutral-400">Enter a weight greater than zero. Decimal weights are accepted.</p>
       <div role="status" className="mt-5 rounded-xl border border-[#E8B923]/40 p-4">
-        <p className="text-sm text-neutral-300">Estimated shipping cost</p>
+        <p className="text-sm text-neutral-300">Shipping cost</p>
         <p className="mt-1 text-2xl font-bold text-[#E8B923]">{valid ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(kg * destination.rate) : 'Enter a valid weight'}</p>
         <p className="mt-2 text-sm">{destination.days} business days from arrival at our international address.</p>
       </div>
